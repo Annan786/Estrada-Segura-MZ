@@ -1,0 +1,21 @@
+Estrada Segura MZ - painel (prototipo Streamlit)
+
+1. Instalar Python 3.10 ou mais recente.
+2. Na pasta do projecto, instalar as bibliotecas:
+       pip install -r app/requirements.txt
+3. Arrancar o painel:
+       streamlit run app/app.py
+   Abre no navegador em http://localhost:8501
+
+O painel le os ficheiros da pasta "processado":
+   eventos_en1_georreferenciados.csv  (acidentes com km e coordenadas aproximadas)
+   en1_tracado.geojson                (tracado da EN1, OpenStreetMap)
+
+Funcoes: mapa de risco, ranking dos trocos de 10 km, graficos por mes e dia da semana,
+filtros (anos, provincias, epoca festiva, precisao), pesos do indice ajustaveis,
+SMS e boletim de radio gerados automaticamente, e download das zonas de alerta (JSON) para a app offline.
+Idiomas: Portugues e English (botao na barra lateral).
+
+Publicar online gratis (para o link da submissao):
+   1. Pôr o projecto num repositorio publico do GitHub (incluir app/ e processado/).
+   2. Entrar em share.streamlit.io com a conta GitHub, "New app", escolher o repositorio e o ficheiro app/app.py.

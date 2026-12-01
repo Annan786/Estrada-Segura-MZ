@@ -1,0 +1,10 @@
+Estrada Segura MZ - scripts de georreferenciacao da EN1 (Python 3.12)
+Instalar:  pip install pandas openpyxl shapely pyproj networkx requests folium matplotlib
+Ordem de execucao (a partir da pasta do projecto):
+ 1. python codigo/get_en1.py en1_ways.json                      -> descarrega a EN1 (ref N1) do OpenStreetMap
+ 2. python codigo/build_en1.py en1_ways.json en1_route.json      -> monta a EN1 numa linha continua (km 0 = Maputo)
+ 3. python codigo/geocode.py Base_Dados_Sinistralidade_EN1_Mocambique_2020_2026.xlsx en1_route.json nominatim_cache.json geo_raw.csv
+                                                                  -> localiza cada acidente (Nominatim, 1 pedido/segundo)
+ 4. python codigo/segments_map.py Base_Dados_Sinistralidade_EN1_Mocambique_2020_2026.xlsx en1_route.json geo_raw.csv processado
+                                                                  -> trocos de 10 km, indice de risco, Excel/CSV e mapa HTML
+ 5. python codigo/static_check.py en1_route.json processado/eventos_en1_georreferenciados.csv processado/trocos_en1_10km.csv figura.png

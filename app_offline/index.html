@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Estrada Segura MZ – Alertas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<style>
+  :root {
+    --bg: #111827; --card: #1f2937; --text: #f9fafb; --muted: #9ca3af; --line: #374151;
+    --safe: #15803d; --warn: #b45309; --danger: #b91c1c; --accent: #fde047;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 16px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  h1 { font-size: 20px; margin: 0; }
+  h1 small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .lang button { background: none; border: 0; color: var(--muted); padding: 6px 10px; font-weight: 600; cursor: pointer; }
+  .lang button.on { background: var(--line); color: var(--text); }
+  #status { border-radius: 16px; padding: 22px 18px; text-align: center; background: var(--card); transition: background .3s; min-height: 210px;
+            display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  #status.safe { background: var(--safe); } #status.warn { background: var(--warn); } #status.danger { background: var(--danger); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { filter: brightness(1.25); } }
+  #status .big { font-size: 30px; font-weight: 800; line-height: 1.15; }
+  #status .mid { font-size: 18px; font-weight: 600; }
+  #status .small { font-size: 14px; opacity: .9; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .stat { background: var(--card); border-radius: 12px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 20px; } .stat span { font-size: 12px; color: var(--muted); }
+  .btns { display: grid; gap: 8px; margin: 12px 0; }
+  button.main { font-size: 18px; font-weight: 700; padding: 16px; border-radius: 12px; border: 0; cursor: pointer; }
+  #btnGps { background: var(--accent); color: #111; }
+  #btnSim { background: var(--line); color: var(--text); }
+  #btnStop { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  select, .opt { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 15px; }
+  .opts { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  h2 { font-size: 15px; color: var(--muted); margin: 20px 0 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  #zones { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  #zones li { background: var(--card); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; }
+  #zones li.next { outline: 2px solid var(--accent); }
+  #zones .rk { font-weight: 800; color: var(--accent); }
+  #zones .km { font-weight: 600; } #zones .dist { font-size: 13px; color: var(--muted); }
+  #zones .num { text-align: right; font-size: 13px; color: var(--muted); }
+  .note { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 18px; }
+  #net { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--line); color: var(--muted); }
+  #net.off { background: #7c2d12; color: #fed7aa; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Estrada Segura MZ <small id="sub"></small></h1>
+    <div class="lang"><button id="lpt" class="on">PT</button><button id="len">EN</button></div>
+  </header>
+
+  <section id="status" aria-live="assertive">
+    <div class="big" id="sBig"></div>
+    <div class="mid" id="sMid"></div>
+    <div class="small" id="sSmall"></div>
+  </section>
+
+  <div class="row">
+    <div class="stat"><b id="vKm">–</b><span id="lKm"></span></div>
+    <div class="stat"><b id="vSpeed">–</b><span>km/h</span></div>
+    <div class="stat"><b id="vNext">–</b><span id="lNext"></span></div>
+  </div>
+
+  <div class="btns">
+    <button class="main" id="btnGps"></button>
+    <button class="main" id="btnSim"></button>
+    <button class="main" id="btnStop" hidden></button>
+  </div>
+  <div class="opts">
+    <select id="simTrip" aria-label="trip"></select>
+    <select id="simSpeed" aria-label="speed"></select>
+  </div>
+
+  <h2 id="hZones"></h2>
+  <ul id="zones"></ul>
+
+  <p class="note"><span id="net"></span> <span id="noteTxt"></span></p>
+</main>
+
+<script>
+"use strict";
+const T = {
+  pt: {
+    sub: "Alertas de pontos negros da EN1 · funciona sem internet",
+    idle: ["Pronto", "Carregue em Iniciar viagem", "Os alertas funcionam sem rede: só precisa do GPS."],
+    safe: "Sem pontos negros por perto", next: (k, z) => `Próximo ponto negro a ${k} km`, nextSmall: z => `${z.troco} · ${z.distritos}`,
+    warn: "Atenção: ponto negro à frente", danger: "ZONA DE PERIGO", dangerMid: z => `${z.troco} · ${z.distritos}`,
+    dangerSmall: z => `${z.acidentes} acidentes e ${z.obitos} mortos registados. Abrande e não ultrapasse.`,
+    off: "Fora da EN1", offMid: d => `A ${d} km da estrada`, offSmall: "Os alertas recomeçam quando voltar à EN1.",
+    noGps: "Sem sinal de GPS", noGpsSmall: "Verifique se a localização está ligada e autorizada.",
+    gps: "Iniciar viagem (GPS)", sim: "Simular viagem (demonstração)", stop: "Parar",
+    lKm: "km da EN1", lNext: "km até ao próximo",
+    hZones: "Pontos negros guardados no telemóvel", acc: "acid.", dead: "mortos",
+    online: "online", offline: "sem internet",
+    note: "Dados: catálogo de acidentes na EN1 2020–2026 (limite inferior) e traçado do OpenStreetMap. Localização aproximada. A app não envia a sua localização a ninguém: tudo é calculado no telemóvel.",
+    speakWarn: (k, z) => `Atenção. Ponto negro a ${k} quilómetros, no distrito de ${z.distritos}. Reduza a velocidade.`,
+    speakDanger: z => `Zona de perigo. ${z.obitos} pessoas morreram neste troço. Abrande e não ultrapasse.`,
+    speakOut: "Saiu da zona de perigo. Boa viagem.",
+    speed: s => `Velocidade da simulação: ${s}×`,
+    trips: [["Maputo → Manhiça (km 20 a 120)", 20, 120], ["Xai-Xai → Zavala (km 300 a 360)", 300, 360], ["Maxixe → Morrumbene (km 450 a 510)", 450, 510], ["Manhiça → Maputo (km 120 a 20)", 120, 20]],
+    voice: "pt",
+  },
+  en: {
+    sub: "EN1 crash-hotspot alerts · works without internet",
+    idle: ["Ready", "Tap Start trip", "Alerts work without network: only GPS is needed."],
+    safe: "No hotspots nearby", next: (k, z) => `Next hotspot in ${k} km`, nextSmall: z => `${z.troco} · ${z.distritos}`,
+    warn: "Warning: hotspot ahead", danger: "DANGER ZONE", dangerMid: z => `${z.troco} · ${z.distritos}`,
+    dangerSmall: z => `${z.acidentes} crashes and ${z.obitos} deaths recorded. Slow down and do not overtake.`,
+    off: "Off the EN1", offMid: d => `${d} km from the road`, offSmall: "Alerts resume when you are back on the EN1.",
+    noGps: "No GPS signal", noGpsSmall: "Check that location is on and allowed.",
+    gps: "Start trip (GPS)", sim: "Simulate trip (demo)", stop: "Stop",
+    lKm: "EN1 km", lNext: "km to next",
+    hZones: "Hotspots stored on this phone", acc: "crashes", dead: "deaths",
+    online: "online", offline: "offline",
+    note: "Data: EN1 crash catalogue 2020–2026 (lower bound) and OpenStreetMap alignment. Approximate locations. The app never sends your location anywhere: everything is computed on the phone.",
+    speakWarn: (k, z) => `Warning. Crash hotspot in ${k} kilometres, in ${z.distritos} district. Slow down.`,
+    speakDanger: z => `Danger zone. ${z.obitos} people have died on this stretch. Slow down and do not overtake.`,
+    speakOut: "You have left the danger zone. Safe travels.",
+    speed: s => `Simulation speed: ${s}×`,
+    trips: [["Maputo → Manhiça (km 20 to 120)", 20, 120], ["Xai-Xai → Zavala (km 300 to 360)", 300, 360], ["Maxixe → Morrumbene (km 450 to 510)", 450, 510], ["Manhiça → Maputo (km 120 to 20)", 120, 20]],
+    voice: "en",
+  },
+};
+const WARN_KM = 5;        // pre-alerta: ponto negro a menos de 5 km à frente
+const OFF_ROUTE_KM = 3;   // mais longe do que isto = fora da EN1
+let lang = "pt", DATA = null, route = [], zones = [];
+let watchId = null, simTimer = null, wakeLock = null;
+let lastKm = null, dir = 1, state = "idle", currentZone = null, warnedZone = null;
+const $ = id => document.getElementById(id);
+
+// ---------- geometria (projecção local simples, suficiente para 1-3 km)
+function toXY(lat, lon, lat0) { return [lon * 111.32 * Math.cos(lat0 * Math.PI / 180), lat * 110.57]; }
+function locate(lat, lon) {
+  let best = { d: Infinity, km: 0 };
+  for (let i = 0; i < route.length - 1; i++) {
+    const [la1, lo1, k1] = route[i], [la2, lo2, k2] = route[i + 1];
+    const [ax, ay] = toXY(la1, lo1, lat), [bx, by] = toXY(la2, lo2, lat), [px, py] = toXY(lat, lon, lat);
+    const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy;
+    let t = L2 ? ((px - ax) * vx + (py - ay) * vy) / L2 : 0; t = Math.max(0, Math.min(1, t));
+    const dx = ax + t * vx - px, dy = ay + t * vy - py, d = Math.hypot(dx, dy);
+    if (d < best.d) best = { d, km: k1 + t * (k2 - k1) };
+  }
+  return best;
+}
+function pointAtKm(km) {
+  for (let i = 0; i < route.length - 1; i++) {
+    const [la1, lo1, k1] = route[i], [la2, lo2, k2] = route[i + 1];
+    if (km >= k1 && km <= k2) { const t = (km - k1) / ((k2 - k1) || 1); return [la1 + t * (la2 - la1), lo1 + t * (lo2 - lo1)]; }
+  }
+  return route[route.length - 1].slice(0, 2);
+}
+
+// ---------- voz e vibração
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const want = T[lang].voice;
+    const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(want === "pt" ? "pt-pt" : "en")) ||
+              speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(want));
+    if (v) u.voice = v;
+    u.lang = want === "pt" ? "pt-PT" : "en-GB"; u.rate = 0.95;
+    speechSynthesis.speak(u);
+  } catch (e) { /* sem voz disponível: o alerta visual continua */ }
+}
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+// ---------- lógica de alerta
+function update(lat, lon, speedKmh) {
+  const t = T[lang], loc = locate(lat, lon);
+  $("vSpeed").textContent = speedKmh != null ? Math.round(speedKmh) : "–";
+  if (loc.d > OFF_ROUTE_KM) {
+    setStatus("idle", t.off, t.offMid(loc.d.toFixed(1)), t.offSmall); $("vKm").textContent = "–"; $("vNext").textContent = "–";
+    currentZone = null; return;
+  }
+  const km = loc.km;
+  if (lastKm != null && Math.abs(km - lastKm) > 0.05) dir = km > lastKm ? 1 : -1;
+  lastKm = km;
+  $("vKm").textContent = km.toFixed(1);
+
+  const inside = zones.find(z => km >= z.km_inicio && km <= z.km_fim);
+  const ahead = zones
+    .map(z => ({ z, dist: dir > 0 ? z.km_inicio - km : km - z.km_fim }))
+    .filter(o => o.dist > 0).sort((a, b) => a.dist - b.dist)[0];
+  $("vNext").textContent = ahead ? ahead.dist.toFixed(1) : "–";
+  renderZones(km, ahead && ahead.z);
+
+  if (inside) {
+    setStatus("danger", t.danger, t.dangerMid(inside), t.dangerSmall(inside));
+    if (currentZone !== inside) { speak(t.speakDanger(inside)); buzz([400, 150, 400, 150, 400]); }
+    currentZone = inside; return;
+  }
+  if (currentZone) { speak(t.speakOut); currentZone = null; }
+  if (ahead && ahead.dist <= WARN_KM) {
+    setStatus("warn", t.warn, t.next(ahead.dist.toFixed(1), ahead.z), t.nextSmall(ahead.z));
+    if (warnedZone !== ahead.z) { speak(t.speakWarn(Math.max(1, Math.round(ahead.dist)), ahead.z)); buzz([300, 100, 300]); warnedZone = ahead.z; }
+    return;
+  }
+  if (ahead) setStatus("safe", t.safe, t.next(ahead.dist.toFixed(0), ahead.z), t.nextSmall(ahead.z));
+  else setStatus("safe", t.safe, "", "");
+}
+function setStatus(cls, big, mid, small) {
+  state = cls; $("status").className = cls; $("sBig").textContent = big; $("sMid").textContent = mid || ""; $("sSmall").textContent = small || "";
+}
+
+// ---------- GPS real
+async function startGps() {
+  stopAll();
+  const t = T[lang];
+  if (!("geolocation" in navigator)) { setStatus("warn", t.noGps, "", t.noGpsSmall); return; }
+  await keepAwake();
+  speak(lang === "pt" ? "Viagem iniciada. Alertas activos." : "Trip started. Alerts on.");
+  watchId = navigator.geolocation.watchPosition(
+    p => update(p.coords.latitude, p.coords.longitude, p.coords.speed != null ? p.coords.speed * 3.6 : null),
+    () => setStatus("warn", t.noGps, "", t.noGpsSmall),
+    { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  showStop(true);
+}
+
+// ---------- simulação (para testar e para o vídeo)
+async function startSim() {
+  stopAll();
+  const [, a, b] = T[lang].trips[+$("simTrip").value];
+  const mult = +$("simSpeed").value;           // 1× = 90 km/h reais
+  const stepS = 0.5, kmPerStep = 90 / 3600 * stepS * mult * (b > a ? 1 : -1);
+  let km = a; lastKm = null; dir = b > a ? 1 : -1;
+  await keepAwake();
+  simTimer = setInterval(() => {
+    km += kmPerStep;
+    if ((b > a && km >= b) || (b < a && km <= b)) { stopAll(); return; }
+    const [lat, lon] = pointAtKm(km);
+    update(lat, lon, 90);
+  }, stepS * 1000);
+  showStop(true);
+}
+function stopAll() {
+  if (watchId != null) navigator.geolocation.clearWatch(watchId);
+  if (simTimer) clearInterval(simTimer);
+  watchId = null; simTimer = null; currentZone = null; warnedZone = null; lastKm = null;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  showStop(false); idle();
+}
+async function keepAwake() { try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
+function showStop(on) { $("btnStop").hidden = !on; $("btnGps").hidden = on; $("btnSim").hidden = on; }
+function idle() { const [a, b, c] = T[lang].idle; setStatus("idle", a, b, c); ["vKm", "vSpeed", "vNext"].forEach(i => $(i).textContent = "–"); renderZones(null, null); }
+
+// ---------- interface
+function renderZones(km, next) {
+  const t = T[lang];
+  $("zones").innerHTML = "";
+  zones.forEach(z => {
+    const li = document.createElement("li");
+    if (z === next) li.className = "next";
+    const d = km == null ? "" : (km >= z.km_inicio && km <= z.km_fim ? "◉" : `${Math.abs((km < z.km_inicio ? z.km_inicio : z.km_fim) - km).toFixed(0)} km`);
+    li.innerHTML = `<span class="rk">#${z.ranking}</span><span><span class="km">${z.troco}</span><br><span class="dist">${z.distritos}${d ? " · " + d : ""}</span></span><span class="num">${z.acidentes} ${t.acc}<br>${z.obitos} ${t.dead}</span>`;
+    $("zones").appendChild(li);
+  });
+}
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  $("lpt").classList.toggle("on", lang === "pt"); $("len").classList.toggle("on", lang === "en");
+  $("sub").textContent = t.sub; $("btnGps").textContent = t.gps; $("btnSim").textContent = t.sim; $("btnStop").textContent = t.stop;
+  $("lKm").textContent = t.lKm; $("lNext").textContent = t.lNext; $("hZones").textContent = t.hZones; $("noteTxt").textContent = t.note;
+  const sel = $("simTrip").value || "0";
+  $("simTrip").innerHTML = t.trips.map((tr, i) => `<option value="${i}">${tr[0]}</option>`).join(""); $("simTrip").value = sel;
+  const sp = $("simSpeed").value || "20";
+  $("simSpeed").innerHTML = [1, 5, 10, 20, 40].map(s => `<option value="${s}">${t.speed(s)}</option>`).join(""); $("simSpeed").value = sp;
+  net(); if (!watchId && !simTimer) idle(); else renderZones(lastKm, null);
+}
+function net() { const on = navigator.onLine; $("net").textContent = on ? T[lang].online : T[lang].offline; $("net").className = on ? "" : "off"; }
+
+$("lpt").onclick = () => { lang = "pt"; applyLang(); };
+$("len").onclick = () => { lang = "en"; applyLang(); };
+$("btnGps").onclick = startGps; $("btnSim").onclick = startSim; $("btnStop").onclick = stopAll;
+addEventListener("online", net); addEventListener("offline", net);
+
+fetch("dados/en1_alertas.json").then(r => r.json()).then(d => {
+  DATA = d; route = d.tracado_lat_lon_km; zones = d.zonas.slice().sort((a, b) => a.km_inicio - b.km_inicio);
+  applyLang();
+}).catch(() => setStatus("warn", "Erro / Error", "dados/en1_alertas.json", ""));
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

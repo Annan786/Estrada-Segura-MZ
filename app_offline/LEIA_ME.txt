@@ -1,0 +1,34 @@
+Estrada Segura MZ - app offline de alertas (PWA)
+
+O QUE FAZ
+- Usa o GPS do telemovel para saber em que km da EN1 o veiculo esta.
+- A 5 km de um ponto negro: alerta amarelo + voz + vibracao.
+- Dentro do ponto negro: alerta vermelho + voz ("Zona de perigo. 83 pessoas morreram neste troco...").
+- Ao sair: "Saiu da zona de perigo. Boa viagem."
+- Funciona SEM INTERNET depois da primeira abertura (o mapa de risco fica guardado no telemovel).
+- Nao envia a localizacao a ninguem: tudo e calculado no telemovel.
+- Modo "Simular viagem" para testar e para gravar o video, sem sair de casa.
+- Portugues / English.
+
+FICHEIROS
+  index.html             a app (tudo num ficheiro, sem bibliotecas externas)
+  sw.js                  guarda a app no telemovel para funcionar offline
+  manifest.webmanifest   permite "Adicionar ao ecra principal"
+  dados/en1_alertas.json tracado da EN1 + 10 pontos negros (gerado por codigo/gerar_dados_app_offline.py)
+
+TESTAR NO COMPUTADOR
+  python -m http.server 8502 --directory app_offline
+  Abrir http://localhost:8502 no Chrome e carregar em "Simular viagem".
+
+USAR NO TELEMOVEL (o GPS e o modo offline exigem https)
+  1. Publicar a pasta app_offline no GitHub Pages:
+     - criar um repositorio publico no GitHub e carregar a pasta app_offline;
+     - Settings > Pages > escolher o branch main > Save;
+     - o link fica tipo https://<utilizador>.github.io/<repositorio>/app_offline/
+  2. Abrir o link no Chrome do telemovel, com internet, uma vez.
+  3. Menu do Chrome > "Adicionar ao ecra principal" (instala a app).
+  4. Autorizar a localizacao. A partir dai funciona sem rede.
+
+ACTUALIZAR OS PONTOS NEGROS
+  python codigo/gerar_dados_app_offline.py 10
+  Depois mudar a versao em sw.js (CACHE = "estrada-segura-v3", etc.) para os telemoveis descarregarem os dados novos.

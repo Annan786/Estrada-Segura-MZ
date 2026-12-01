@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.claude/
+~$*
+*.tmp
+.DS_Store
+Thumbs.db
+# ficheiros intermedios dos scripts
+en1_ways.json
+en1_route.json
+nominatim_cache.json
+geo_raw.csv
