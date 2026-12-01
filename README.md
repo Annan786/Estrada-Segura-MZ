@@ -5,6 +5,11 @@ Submission to the 2027 WFEO Hackathon on Sustainable Transport Engineering, Chal
 
 > 🇵🇹 *Sistema de baixo custo que identifica os pontos negros de acidentes na EN1 e avisa motoristas e autoridades, mesmo sem internet.*
 
+## Live demo
+
+- **Dashboard for authorities:** https://estrada-segura-mz.streamlit.app
+- **Offline alert app for travellers** (open on a phone, then "Add to Home screen"; tap *Simulate trip* for a demo): https://annan786.github.io/Estrada-Segura-MZ/app_offline/
+
 ## The problem
 
 The EN1 is Mozambique's main road, about 2,500 km from Maputo to Pemba. No official statistic of crashes by road or by kilometre is published, and no crash in our catalogue has coordinates. Without a location, authorities cannot tell where to place cameras, speed control or low-cost engineering fixes.
