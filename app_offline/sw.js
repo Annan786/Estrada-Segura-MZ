@@ -1,6 +1,6 @@
 // Service worker: guarda a app e os dados no telemovel para funcionar sem internet.
 // Mude a versao sempre que actualizar os dados (en1_alertas.json) para forcar a actualizacao.
-const CACHE = "estrada-segura-v4";
+const CACHE = "estrada-segura-v5";
 const FILES = ["./", "index.html", "manifest.webmanifest", "dados/en1_alertas.json", "icone-192.png", "icone-512.png"];
 
 // cache: "reload" ignora a cache HTTP do browser (o GitHub Pages guarda ficheiros 10 min) e vai buscar a versao nova

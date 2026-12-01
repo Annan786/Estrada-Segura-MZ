@@ -32,11 +32,19 @@ for a, b in zip(coords, coords[1:]):
 scale = length / cum[-1]  # alinhar com o km usado na analise
 route = [[round(lat, 5), round(lon, 5), round(k * scale, 2)] for (lon, lat), k in zip(coords, cum)]
 
+# A base de dados guarda alguns nomes sem acentos; a app fala-os em voz alta, por isso usamos a grafia correcta.
+NOMES = {"Manhica": "Manhiça", "Zambezia": "Zambézia"}
+
+
+def grafia(texto):
+    return ", ".join(NOMES.get(p.strip(), p.strip()) for p in str(texto).replace(";", ",").split(","))
+
+
 tr = pd.read_csv(ROOT / "processado" / "trocos_en1_10km.csv", encoding="utf-8-sig")
 top = tr[tr.eventos > 0].sort_values("ranking").head(N_ZONAS)
 zonas = [{
     "ranking": int(r.ranking), "km_inicio": float(r.km_inicio), "km_fim": float(r.km_fim), "troco": r.troco,
-    "distritos": r.distritos, "acidentes": int(r.eventos), "obitos": int(r.obitos), "indice": float(r.indice_risco_0_100),
+    "distritos": grafia(r.distritos), "acidentes": int(r.eventos), "obitos": int(r.obitos), "indice": float(r.indice_risco_0_100),
 } for r in top.itertuples()]
 
 out = ROOT / "app_offline" / "dados"

@@ -134,6 +134,10 @@ def load():
     ev["data"] = pd.to_datetime(ev["data"])
     ev["mes_num"] = ev["data"].dt.month
     ev["feridos_num"] = pd.to_numeric(ev["feridos_total"], errors="coerce").fillna(0)
+    # a base de dados guarda alguns nomes sem acentos: mostrar a grafia correcta
+    nomes = {"Manhica": "Manhiça", "Zambezia": "Zambézia"}
+    ev["distrito"] = ev["distrito"].replace(nomes)
+    ev["provincia"] = ev["provincia"].replace(nomes)
     gj = json.loads((DATA / "en1_tracado.geojson").read_text(encoding="utf-8"))
     length = gj["features"][0]["properties"]["comprimento_km"]
     coords = gj["features"][0]["geometry"]["coordinates"]
