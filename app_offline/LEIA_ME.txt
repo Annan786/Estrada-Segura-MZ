@@ -44,4 +44,5 @@ USAR NO TELEMOVEL (o GPS e o modo offline exigem https)
 
 ACTUALIZAR OS PONTOS NEGROS
   python codigo/gerar_dados_app_offline.py 10
-  Depois mudar a versao em sw.js (CACHE = "estrada-segura-v3", etc.) para os telemoveis descarregarem os dados novos.
+  Depois mudar a versao em sw.js (CACHE = "estrada-segura-v5", etc.) e enviar para o GitHub.
+  Com rede, a app vai sempre buscar a versao mais recente; sem rede, usa a copia guardada no telemovel.
