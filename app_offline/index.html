@@ -10,7 +10,7 @@
 <style>
   :root {
     --bg: #111827; --card: #1f2937; --text: #f9fafb; --muted: #9ca3af; --line: #374151;
-    --safe: #15803d; --warn: #b45309; --danger: #b91c1c; --accent: #fde047;
+    --safe: #15803d; --warn: #b45309; --danger: #b91c1c; --hazard: #c2410c; --accent: #fde047;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -18,12 +18,13 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   h1 { font-size: 20px; margin: 0; }
   h1 small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
-  .lang { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
   .lang button { background: none; border: 0; color: var(--muted); padding: 6px 10px; font-weight: 600; cursor: pointer; }
   .lang button.on { background: var(--line); color: var(--text); }
   #status { border-radius: 16px; padding: 22px 18px; text-align: center; background: var(--card); transition: background .3s; min-height: 210px;
             display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-  #status.safe { background: var(--safe); } #status.warn { background: var(--warn); } #status.danger { background: var(--danger); animation: pulse 1.2s infinite; }
+  #status.safe { background: var(--safe); } #status.warn { background: var(--warn); } #status.hazard { background: var(--hazard); }
+  #status.danger { background: var(--danger); animation: pulse 1.2s infinite; }
   @keyframes pulse { 50% { filter: brightness(1.25); } }
   #status .big { font-size: 30px; font-weight: 800; line-height: 1.15; }
   #status .mid { font-size: 18px; font-weight: 600; }
@@ -36,18 +37,32 @@
   #btnGps { background: var(--accent); color: #111; }
   #btnSim { background: var(--line); color: var(--text); }
   #btnStop { background: transparent; color: var(--text); border: 1px solid var(--line); }
-  select, .opt { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 15px; }
+  select { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 15px; }
   .opts { display: grid; grid-template-columns: 1fr; gap: 8px; }
   h2 { font-size: 15px; color: var(--muted); margin: 20px 0 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-  #zones { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  #zones li { background: var(--card); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; }
-  #zones li.next { outline: 2px solid var(--accent); }
-  #zones .rk { font-weight: 800; color: var(--accent); }
-  #zones .km { font-weight: 600; } #zones .dist { font-size: 13px; color: var(--muted); }
-  #zones .num { text-align: right; font-size: 13px; color: var(--muted); }
+  #report { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  #report button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px 2px; cursor: pointer;
+                   font-size: 11px; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 72px; }
+  #report button .ic { font-size: 24px; }
+  #report button:active { background: var(--hazard); }
+  .toggle { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 14px; }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+  .toggle small { display: block; color: var(--muted); font-size: 12px; }
+  ul.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  ul.list li { background: var(--card); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; }
+  ul.list li.next { outline: 2px solid var(--accent); }
+  ul.list .rk { font-weight: 800; color: var(--accent); font-size: 18px; text-align: center; }
+  ul.list .km { font-weight: 600; } ul.list .dist { font-size: 13px; color: var(--muted); }
+  ul.list .num { text-align: right; font-size: 13px; color: var(--muted); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--line); color: var(--muted); margin-left: 4px; }
+  .tag.ok { background: #14532d; color: #bbf7d0; } .tag.pend { background: #713f12; color: #fde68a; }
+  .empty { color: var(--muted); font-size: 14px; padding: 6px 2px; }
   .note { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 18px; }
   #net { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--line); color: var(--muted); }
   #net.off { background: #7c2d12; color: #fed7aa; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #f9fafb; color: #111; padding: 12px 16px; border-radius: 12px;
+           font-size: 14px; font-weight: 600; max-width: 90%; box-shadow: 0 6px 24px rgba(0,0,0,.4); opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 10; }
+  #toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -79,64 +94,143 @@
     <select id="simSpeed" aria-label="speed"></select>
   </div>
 
+  <h2 id="hReport"></h2>
+  <div id="report"></div>
+  <label class="toggle"><input type="checkbox" id="chkSensor"><span><span id="lSensor"></span><small id="lSensorHelp"></small></span></label>
+
+  <h2 id="hHaz"></h2>
+  <ul class="list" id="hazards"></ul>
+
   <h2 id="hZones"></h2>
-  <ul id="zones"></ul>
+  <ul class="list" id="zones"></ul>
 
   <p class="note"><span id="net"></span> <span id="noteTxt"></span></p>
 </main>
+<div id="toast" role="status"></div>
 
 <script>
 "use strict";
+// ---------------------------------------------------------------- tipos de perigo dinâmico
+// horas: tempo até o alerta expirar; confirmar: nº de relatos para o alerta passar a "confirmado"
+const TIPOS = {
+  buraco:  { ic: "🕳️", horas: 24 * 30, pt: "Buraco", en: "Pothole", ptS: "buraco", enS: "pothole" },
+  veiculo: { ic: "🚛", horas: 6,       pt: "Veículo avariado", en: "Broken-down vehicle", ptS: "veículo avariado na via", enS: "broken-down vehicle on the road" },
+  animal:  { ic: "🐄", horas: 1,       pt: "Animal na via", en: "Animal on road", ptS: "animal na via", enS: "animal on the road" },
+  cheia:   { ic: "🌊", horas: 48, f: true, pt: "Estrada alagada", en: "Flooded road", ptS: "estrada alagada", enS: "flooded road" },
+  acidente:{ ic: "💥", horas: 3,       pt: "Acidente", en: "Crash", ptS: "acidente", enS: "crash" },
+};
+const SENSOR_CONFIRM = 2;   // buracos detectados pelo sensor só alertam com 2 ou mais veículos
+const HAZ_WARN_KM = 3;      // aviso de perigo dinâmico 3 km antes
+const WARN_KM = 5;          // pré-alerta de ponto negro 5 km antes
+const OFF_ROUTE_KM = 3;     // mais longe do que isto = fora da EN1
+const MERGE_KM = 0.3;       // relatos do mesmo tipo a menos de 300 m = o mesmo perigo
+
 const T = {
   pt: {
-    sub: "Alertas de pontos negros da EN1 · funciona sem internet",
+    sub: "Alertas de pontos negros e perigos na EN1 · funciona sem internet",
     idle: ["Pronto", "Carregue em Iniciar viagem", "Os alertas funcionam sem rede: só precisa do GPS."],
-    safe: "Sem pontos negros por perto", next: (k, z) => `Próximo ponto negro a ${k} km`, nextSmall: z => `${z.troco} · ${z.distritos}`,
+    safe: "Sem perigos por perto", next: k => `Próximo ponto negro a ${k} km`, nextSmall: z => `${z.troco} · ${z.distritos}`,
     warn: "Atenção: ponto negro à frente", danger: "ZONA DE PERIGO", dangerMid: z => `${z.troco} · ${z.distritos}`,
     dangerSmall: z => `${z.acidentes} acidentes e ${z.obitos} mortos registados. Abrande e não ultrapasse.`,
+    hazard: h => `${TIPOS[h.tipo].ic} ${TIPOS[h.tipo].pt} à frente`, hazardMid: d => `A ${d} km`,
+    hazardSmall: h => `${srcTxt(h)} · ${ageTxt(h)} · ${h.conf} ${h.conf === 1 ? "relato" : "relatos"}`,
     off: "Fora da EN1", offMid: d => `A ${d} km da estrada`, offSmall: "Os alertas recomeçam quando voltar à EN1.",
     noGps: "Sem sinal de GPS", noGpsSmall: "Verifique se a localização está ligada e autorizada.",
     gps: "Iniciar viagem (GPS)", sim: "Simular viagem (demonstração)", stop: "Parar",
     lKm: "km da EN1", lNext: "km até ao próximo",
-    hZones: "Pontos negros guardados no telemóvel", acc: "acid.", dead: "mortos",
+    hReport: "Reportar perigo (1 toque)", hHaz: "Perigos reportados por outros veículos", hZones: "Pontos negros históricos (guardados no telemóvel)",
+    lSensor: "Detectar buracos automaticamente", lSensorHelp: "Usa o acelerómetro: um solavanco forte fica registado no km actual.",
+    acc: "acid.", dead: "mortos", noHaz: "Nenhum perigo activo neste momento.",
     online: "online", offline: "sem internet",
-    note: "Dados: catálogo de acidentes na EN1 2020–2026 (limite inferior) e traçado do OpenStreetMap. Localização aproximada. A app não envia a sua localização a ninguém: tudo é calculado no telemóvel.",
+    note: "Pontos negros: catálogo de acidentes na EN1 2020–2026 (limite inferior) e traçado do OpenStreetMap. Perigos dinâmicos: relatos de motoristas e do sensor do telemóvel; no protótipo a partilha entre telemóveis é simulada. A sua localização nunca sai do telemóvel: só o km e o tipo de perigo são partilhados.",
     speakWarn: (k, z) => `Atenção. Ponto negro a ${k} quilómetros, no distrito de ${z.distritos}. Reduza a velocidade.`,
     speakDanger: z => `Zona de perigo. ${z.obitos} pessoas morreram neste troço. Abrande e não ultrapasse.`,
     speakOut: "Saiu da zona de perigo. Boa viagem.",
+    speakHaz: (h, k) => `Atenção. ${cap(TIPOS[h.tipo].ptS)} ${TIPOS[h.tipo].f ? "reportada" : "reportado"} a ${k} quilómetros.`,
+    already: (h, k) => `${TIPOS[h.tipo].ic} Já reportou este perigo no km ${k}. Validade renovada.`,
+    needPos: "Inicie uma viagem para reportar: o alerta precisa da sua posição na EN1.",
+    reported: (h, k) => `${TIPOS[h.tipo].ic} ${TIPOS[h.tipo].pt} ${TIPOS[h.tipo].f ? "registada" : "registado"} no km ${k}. Será partilhado quando houver rede.`,
+    confirmed: (h, k) => `${TIPOS[h.tipo].ic} ${TIPOS[h.tipo].pt} no km ${k} ${TIPOS[h.tipo].f ? "confirmada" : "confirmado"} por ${h.conf} veículos.`,
+    bump: k => `Solavanco forte detectado: possível buraco registado no km ${k}.`,
+    sensorNo: "Este telemóvel não tem acelerómetro disponível.",
+    src: { motorista: "Reportado por motorista", sensor: "Detectado pelo sensor", rede: "Rede (simulada)" },
+    ago: m => m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dias`,
+    pending: n => `${n} por enviar`, confirmedTag: "confirmado", unconfirmedTag: "por confirmar",
     speed: s => `Velocidade da simulação: ${s}×`,
     trips: [["Maputo → Manhiça (km 20 a 120)", 20, 120], ["Xai-Xai → Zavala (km 300 a 360)", 300, 360], ["Maxixe → Morrumbene (km 450 a 510)", 450, 510], ["Manhiça → Maputo (km 120 a 20)", 120, 20]],
-    voice: "pt",
+    voice: "pt", started: "Viagem iniciada. Alertas activos.",
   },
   en: {
-    sub: "EN1 crash-hotspot alerts · works without internet",
+    sub: "EN1 crash-hotspot and road-hazard alerts · works without internet",
     idle: ["Ready", "Tap Start trip", "Alerts work without network: only GPS is needed."],
-    safe: "No hotspots nearby", next: (k, z) => `Next hotspot in ${k} km`, nextSmall: z => `${z.troco} · ${z.distritos}`,
+    safe: "No hazards nearby", next: k => `Next hotspot in ${k} km`, nextSmall: z => `${z.troco} · ${z.distritos}`,
     warn: "Warning: hotspot ahead", danger: "DANGER ZONE", dangerMid: z => `${z.troco} · ${z.distritos}`,
     dangerSmall: z => `${z.acidentes} crashes and ${z.obitos} deaths recorded. Slow down and do not overtake.`,
+    hazard: h => `${TIPOS[h.tipo].ic} ${TIPOS[h.tipo].en} ahead`, hazardMid: d => `In ${d} km`,
+    hazardSmall: h => `${srcTxt(h)} · ${ageTxt(h)} · ${h.conf} ${h.conf === 1 ? "report" : "reports"}`,
     off: "Off the EN1", offMid: d => `${d} km from the road`, offSmall: "Alerts resume when you are back on the EN1.",
     noGps: "No GPS signal", noGpsSmall: "Check that location is on and allowed.",
     gps: "Start trip (GPS)", sim: "Simulate trip (demo)", stop: "Stop",
     lKm: "EN1 km", lNext: "km to next",
-    hZones: "Hotspots stored on this phone", acc: "crashes", dead: "deaths",
+    hReport: "Report a hazard (1 tap)", hHaz: "Hazards reported by other vehicles", hZones: "Historical crash hotspots (stored on this phone)",
+    lSensor: "Detect potholes automatically", lSensorHelp: "Uses the accelerometer: a strong jolt is logged at the current km.",
+    acc: "crashes", dead: "deaths", noHaz: "No active hazards right now.",
     online: "online", offline: "offline",
-    note: "Data: EN1 crash catalogue 2020–2026 (lower bound) and OpenStreetMap alignment. Approximate locations. The app never sends your location anywhere: everything is computed on the phone.",
+    note: "Hotspots: EN1 crash catalogue 2020–2026 (lower bound) and OpenStreetMap alignment. Live hazards: driver reports and the phone's motion sensor; in this prototype, sharing between phones is simulated. Your location never leaves the phone: only the km and hazard type are shared.",
     speakWarn: (k, z) => `Warning. Crash hotspot in ${k} kilometres, in ${z.distritos} district. Slow down.`,
     speakDanger: z => `Danger zone. ${z.obitos} people have died on this stretch. Slow down and do not overtake.`,
     speakOut: "You have left the danger zone. Safe travels.",
+    speakHaz: (h, k) => `Warning. ${cap(TIPOS[h.tipo].enS)} reported in ${k} kilometres.`,
+    already: (h, k) => `${TIPOS[h.tipo].ic} You already reported this hazard at km ${k}. Validity renewed.`,
+    needPos: "Start a trip to report: the alert needs your position on the EN1.",
+    reported: (h, k) => `${TIPOS[h.tipo].ic} ${TIPOS[h.tipo].en} logged at km ${k}. It will be shared when there is network.`,
+    confirmed: (h, k) => `${TIPOS[h.tipo].ic} ${TIPOS[h.tipo].en} at km ${k} confirmed by ${h.conf} vehicles.`,
+    bump: k => `Strong jolt detected: possible pothole logged at km ${k}.`,
+    sensorNo: "This phone has no accelerometer available.",
+    src: { motorista: "Reported by a driver", sensor: "Detected by sensor", rede: "Network (simulated)" },
+    ago: m => m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`,
+    pending: n => `${n} to send`, confirmedTag: "confirmed", unconfirmedTag: "unconfirmed",
     speed: s => `Simulation speed: ${s}×`,
     trips: [["Maputo → Manhiça (km 20 to 120)", 20, 120], ["Xai-Xai → Zavala (km 300 to 360)", 300, 360], ["Maxixe → Morrumbene (km 450 to 510)", 450, 510], ["Manhiça → Maputo (km 120 to 20)", 120, 20]],
-    voice: "en",
+    voice: "en", started: "Trip started. Alerts on.",
   },
 };
-const WARN_KM = 5;        // pre-alerta: ponto negro a menos de 5 km à frente
-const OFF_ROUTE_KM = 3;   // mais longe do que isto = fora da EN1
-let lang = "pt", DATA = null, route = [], zones = [];
-let watchId = null, simTimer = null, wakeLock = null;
-let lastKm = null, dir = 1, state = "idle", currentZone = null, warnedZone = null;
-const $ = id => document.getElementById(id);
 
-// ---------- geometria (projecção local simples, suficiente para 1-3 km)
+let lang = "pt", route = [], zones = [], hazards = [];
+let watchId = null, simTimer = null, wakeLock = null, sensorOn = false, lastBump = 0;
+let lastKm = null, lastPos = null, lastSpeed = null, dir = 1, currentZone = null, warnedZone = null;
+const warnedHaz = new Set();
+const $ = id => document.getElementById(id);
+const now = () => Date.now();
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ---------------------------------------------------------------- armazenamento local dos perigos
+function loadHazards() { try { hazards = JSON.parse(localStorage.getItem("es_perigos") || "[]"); } catch (e) { hazards = []; } pruneHazards(); }
+function saveHazards() { try { localStorage.setItem("es_perigos", JSON.stringify(hazards.filter(h => !h.sim))); } catch (e) {} }
+function pruneHazards() { hazards = hazards.filter(h => h.expira > now()); }
+function isActive(h) { return h.fonte !== "sensor" || h.conf >= SENSOR_CONFIRM; }
+function srcTxt(h) { return T[lang].src[h.fonte] || h.fonte; }
+function ageTxt(h) { return T[lang].ago(Math.max(0, Math.round((now() - h.t) / 60000))); }
+
+function addHazard(tipo, km, fonte, opts = {}) {
+  const near = hazards.find(h => h.tipo === tipo && Math.abs(h.km - km) <= MERGE_KM);
+  if (near && near.meu && fonte !== "rede") {   // o mesmo telemóvel não confirma o próprio relato: só renova a validade
+    near.t = now(); near.expira = near.t + TIPOS[tipo].horas * 3600e3; saveHazards(); return { h: near, merged: false, own: true };
+  }
+  if (near) {   // outro veículo já reportou: mais uma confirmação, renova a validade
+    if (fonte !== "rede") near.meu = true;
+    near.conf += 1; near.t = opts.t || now(); near.expira = near.t + TIPOS[tipo].horas * 3600e3;
+    if (fonte !== "rede") near.pendente = true;
+    if (near.fonte === "sensor" && fonte === "motorista") near.fonte = "motorista";
+    saveHazards(); return { h: near, merged: true };
+  }
+  const t = opts.t || now();
+  const h = { id: Math.random().toString(36).slice(2, 9), tipo, km: Math.round(km * 10) / 10, fonte, conf: opts.conf || 1,
+              t, expira: t + TIPOS[tipo].horas * 3600e3, pendente: fonte !== "rede", meu: fonte !== "rede" && !opts.sim, sim: !!opts.sim };
+  hazards.push(h); saveHazards(); return { h, merged: false };
+}
+
+// ---------------------------------------------------------------- geometria (projecção local simples, suficiente para 1-3 km)
 function toXY(lat, lon, lat0) { return [lon * 111.32 * Math.cos(lat0 * Math.PI / 180), lat * 110.57]; }
 function locate(lat, lon) {
   let best = { d: Infinity, km: 0 };
@@ -145,7 +239,7 @@ function locate(lat, lon) {
     const [ax, ay] = toXY(la1, lo1, lat), [bx, by] = toXY(la2, lo2, lat), [px, py] = toXY(lat, lon, lat);
     const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy;
     let t = L2 ? ((px - ax) * vx + (py - ay) * vy) / L2 : 0; t = Math.max(0, Math.min(1, t));
-    const dx = ax + t * vx - px, dy = ay + t * vy - py, d = Math.hypot(dx, dy);
+    const d = Math.hypot(ax + t * vx - px, ay + t * vy - py);
     if (d < best.d) best = { d, km: k1 + t * (k2 - k1) };
   }
   return best;
@@ -158,67 +252,107 @@ function pointAtKm(km) {
   return route[route.length - 1].slice(0, 2);
 }
 
-// ---------- voz e vibração
+// ---------------------------------------------------------------- voz, vibração, avisos
 function speak(text) {
   try {
     if (!("speechSynthesis" in window)) return;
-    speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const want = T[lang].voice;
-    const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(want === "pt" ? "pt-pt" : "en")) ||
-              speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(want));
+    const want = T[lang].voice, voices = speechSynthesis.getVoices();
+    const v = voices.find(v => v.lang.toLowerCase().startsWith(want === "pt" ? "pt-pt" : "en")) || voices.find(v => v.lang.toLowerCase().startsWith(want));
     if (v) u.voice = v;
     u.lang = want === "pt" ? "pt-PT" : "en-GB"; u.rate = 0.95;
-    speechSynthesis.speak(u);
-  } catch (e) { /* sem voz disponível: o alerta visual continua */ }
+    speechSynthesis.speak(u);          // fica em fila: um alerta não corta o anterior
+  } catch (e) { /* sem voz: os alertas visuais continuam */ }
 }
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+let toastTimer = null;
+function toast(msg) { $("toast").textContent = msg; $("toast").classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), 4000); }
 
-// ---------- lógica de alerta
+// ---------------------------------------------------------------- lógica de alerta
 function update(lat, lon, speedKmh) {
   const t = T[lang], loc = locate(lat, lon);
+  lastPos = [lat, lon]; lastSpeed = speedKmh;
   $("vSpeed").textContent = speedKmh != null ? Math.round(speedKmh) : "–";
+  pruneHazards();
   if (loc.d > OFF_ROUTE_KM) {
     setStatus("idle", t.off, t.offMid(loc.d.toFixed(1)), t.offSmall); $("vKm").textContent = "–"; $("vNext").textContent = "–";
-    currentZone = null; return;
+    currentZone = null; lastKm = null; renderAll(null); return;
   }
   const km = loc.km;
   if (lastKm != null && Math.abs(km - lastKm) > 0.05) dir = km > lastKm ? 1 : -1;
   lastKm = km;
   $("vKm").textContent = km.toFixed(1);
 
+  const ahead = (k0, k1) => dir > 0 ? k0 - km : km - k1;
   const inside = zones.find(z => km >= z.km_inicio && km <= z.km_fim);
-  const ahead = zones
-    .map(z => ({ z, dist: dir > 0 ? z.km_inicio - km : km - z.km_fim }))
-    .filter(o => o.dist > 0).sort((a, b) => a.dist - b.dist)[0];
-  $("vNext").textContent = ahead ? ahead.dist.toFixed(1) : "–";
-  renderZones(km, ahead && ahead.z);
+  const nextZone = zones.map(z => ({ z, dist: ahead(z.km_inicio, z.km_fim) })).filter(o => o.dist > 0).sort((a, b) => a.dist - b.dist)[0];
+  const nextHaz = hazards.filter(isActive).map(h => ({ h, dist: ahead(h.km, h.km) })).filter(o => o.dist > -0.1).sort((a, b) => a.dist - b.dist)[0];
+  $("vNext").textContent = nextZone ? nextZone.dist.toFixed(1) : "–";
+  renderAll(km, nextZone && nextZone.z);
 
-  if (inside) {
-    setStatus("danger", t.danger, t.dangerMid(inside), t.dangerSmall(inside));
-    if (currentZone !== inside) { speak(t.speakDanger(inside)); buzz([400, 150, 400, 150, 400]); }
-    currentZone = inside; return;
+  // alertas de voz (cada um uma vez por viagem)
+  if (nextHaz && nextHaz.dist <= HAZ_WARN_KM && !warnedHaz.has(nextHaz.h.id)) {
+    warnedHaz.add(nextHaz.h.id); speak(t.speakHaz(nextHaz.h, Math.max(1, Math.round(nextHaz.dist)))); buzz([200, 100, 200, 100, 200]);
   }
-  if (currentZone) { speak(t.speakOut); currentZone = null; }
-  if (ahead && ahead.dist <= WARN_KM) {
-    setStatus("warn", t.warn, t.next(ahead.dist.toFixed(1), ahead.z), t.nextSmall(ahead.z));
-    if (warnedZone !== ahead.z) { speak(t.speakWarn(Math.max(1, Math.round(ahead.dist)), ahead.z)); buzz([300, 100, 300]); warnedZone = ahead.z; }
-    return;
+  if (inside && currentZone !== inside) { speak(t.speakDanger(inside)); buzz([400, 150, 400, 150, 400]); }
+  if (!inside && currentZone) speak(t.speakOut);
+  currentZone = inside || null;
+  if (!inside && nextZone && nextZone.dist <= WARN_KM && warnedZone !== nextZone.z) {
+    speak(t.speakWarn(Math.max(1, Math.round(nextZone.dist)), nextZone.z)); buzz([300, 100, 300]); warnedZone = nextZone.z;
   }
-  if (ahead) setStatus("safe", t.safe, t.next(ahead.dist.toFixed(0), ahead.z), t.nextSmall(ahead.z));
-  else setStatus("safe", t.safe, "", "");
+
+  // ecrã: zona de perigo > perigo dinâmico próximo > pré-alerta de ponto negro > seguro
+  if (inside) return setStatus("danger", t.danger, t.dangerMid(inside), t.dangerSmall(inside));
+  if (nextHaz && nextHaz.dist <= HAZ_WARN_KM) return setStatus("hazard", t.hazard(nextHaz.h), t.hazardMid(Math.max(0, nextHaz.dist).toFixed(1)), t.hazardSmall(nextHaz.h));
+  if (nextZone && nextZone.dist <= WARN_KM) return setStatus("warn", t.warn, t.next(nextZone.dist.toFixed(1)), t.nextSmall(nextZone.z));
+  setStatus("safe", t.safe, nextZone ? t.next(nextZone.dist.toFixed(0)) : "", nextZone ? t.nextSmall(nextZone.z) : "");
 }
-function setStatus(cls, big, mid, small) {
-  state = cls; $("status").className = cls; $("sBig").textContent = big; $("sMid").textContent = mid || ""; $("sSmall").textContent = small || "";
+function setStatus(cls, big, mid, small) { $("status").className = cls; $("sBig").textContent = big; $("sMid").textContent = mid || ""; $("sSmall").textContent = small || ""; }
+
+// ---------------------------------------------------------------- relatos do motorista
+function report(tipo) {
+  const t = T[lang];
+  if (lastKm == null) { toast(t.needPos); return; }
+  const { h, merged, own } = addHazard(tipo, lastKm, "motorista");
+  warnedHaz.add(h.id);   // quem reportou não precisa de ser avisado do próprio perigo
+  buzz(80);
+  toast(own ? t.already(h, h.km) : merged ? t.confirmed(h, h.km) : t.reported(h, h.km));
+  renderAll(lastKm);
 }
 
-// ---------- GPS real
+// ---------------------------------------------------------------- sensor de solavancos (acelerómetro)
+function onMotion(e) {
+  const a = e.acceleration || {};
+  const z = a.z != null ? Math.abs(a.z) : (e.accelerationIncludingGravity ? Math.abs((e.accelerationIncludingGravity.z || 0)) - 9.81 : 0);
+  if (z > 7 && (lastSpeed == null || lastSpeed > 15) && now() - lastBump > 3000) bumpDetected();
+}
+function bumpDetected(kmAt) {
+  const km = kmAt != null ? kmAt : lastKm;
+  if (km == null) return;
+  lastBump = now();
+  const { h, merged, own } = addHazard("buraco", km, "sensor");
+  warnedHaz.add(h.id);
+  toast(!own && merged && h.conf >= SENSOR_CONFIRM ? T[lang].confirmed(h, h.km) : T[lang].bump(h.km));
+  renderAll(lastKm);
+}
+async function toggleSensor(on) {
+  sensorOn = on;
+  if (!on) { removeEventListener("devicemotion", onMotion); return; }
+  try {
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      if (await DeviceMotionEvent.requestPermission() !== "granted") throw new Error("denied");   // iPhone
+    }
+    if (typeof DeviceMotionEvent === "undefined") throw new Error("none");
+    addEventListener("devicemotion", onMotion);
+  } catch (e) { toast(T[lang].sensorNo); $("chkSensor").checked = false; sensorOn = false; }
+}
+
+// ---------------------------------------------------------------- GPS real
 async function startGps() {
   stopAll();
   const t = T[lang];
   if (!("geolocation" in navigator)) { setStatus("warn", t.noGps, "", t.noGpsSmall); return; }
-  await keepAwake();
-  speak(lang === "pt" ? "Viagem iniciada. Alertas activos." : "Trip started. Alerts on.");
+  await keepAwake(); speak(t.started);
   watchId = navigator.geolocation.watchPosition(
     p => update(p.coords.latitude, p.coords.longitude, p.coords.speed != null ? p.coords.speed * 3.6 : null),
     () => setStatus("warn", t.noGps, "", t.noGpsSmall),
@@ -226,67 +360,99 @@ async function startGps() {
   showStop(true);
 }
 
-// ---------- simulação (para testar e para o vídeo)
+// ---------------------------------------------------------------- simulação (teste e vídeo)
+function seedSimulatedNetwork(a, b) {
+  const at = f => a + f * (b - a), min = m => now() - m * 60000;
+  addHazard("buraco", at(0.12), "rede", { conf: 5, t: min(2 * 1440), sim: true });
+  addHazard("veiculo", at(0.50), "rede", { conf: 2, t: min(25), sim: true });
+  addHazard("buraco", at(0.60), "sensor", { conf: 1, t: min(90), sim: true });   // por confirmar: o nosso veículo vai confirmá-lo
+  addHazard("animal", at(0.90), "rede", { conf: 1, t: min(10), sim: true });
+  hazards.forEach(h => { if (h.sim) h.pendente = false; });
+}
 async function startSim() {
   stopAll();
   const [, a, b] = T[lang].trips[+$("simTrip").value];
-  const mult = +$("simSpeed").value;           // 1× = 90 km/h reais
+  const mult = +$("simSpeed").value;            // 1× = 90 km/h reais
   const stepS = 0.5, kmPerStep = 90 / 3600 * stepS * mult * (b > a ? 1 : -1);
-  let km = a; lastKm = null; dir = b > a ? 1 : -1;
-  await keepAwake();
+  const bumpKm = a + 0.60 * (b - a);
+  let km = a, bumped = false; dir = b > a ? 1 : -1;
+  seedSimulatedNetwork(a, b);
+  await keepAwake(); speak(T[lang].started);
   simTimer = setInterval(() => {
     km += kmPerStep;
     if ((b > a && km >= b) || (b < a && km <= b)) { stopAll(); return; }
     const [lat, lon] = pointAtKm(km);
     update(lat, lon, 90);
+    if (!bumped && (b > a ? km >= bumpKm : km <= bumpKm)) { bumped = true; bumpDetected(bumpKm); }   // solavanco simulado
   }, stepS * 1000);
   showStop(true);
 }
 function stopAll() {
   if (watchId != null) navigator.geolocation.clearWatch(watchId);
   if (simTimer) clearInterval(simTimer);
-  watchId = null; simTimer = null; currentZone = null; warnedZone = null; lastKm = null;
+  watchId = null; simTimer = null; currentZone = null; warnedZone = null; lastKm = null; lastPos = null; warnedHaz.clear();
+  hazards = hazards.filter(h => !h.sim); saveHazards();
   try { speechSynthesis.cancel(); } catch (e) {}
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   showStop(false); idle();
 }
 async function keepAwake() { try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
 function showStop(on) { $("btnStop").hidden = !on; $("btnGps").hidden = on; $("btnSim").hidden = on; }
-function idle() { const [a, b, c] = T[lang].idle; setStatus("idle", a, b, c); ["vKm", "vSpeed", "vNext"].forEach(i => $(i).textContent = "–"); renderZones(null, null); }
+function idle() { const [a, b, c] = T[lang].idle; setStatus("idle", a, b, c); ["vKm", "vSpeed", "vNext"].forEach(i => $(i).textContent = "–"); renderAll(null); }
 
-// ---------- interface
+// ---------------------------------------------------------------- interface
+function renderAll(km, nextZone) { renderHazards(km); renderZones(km, nextZone); net(); }
+function distTxt(km, k0, k1) { if (km == null) return ""; if (km >= k0 && km <= k1) return "◉"; return `${Math.abs((km < k0 ? k0 : k1) - km).toFixed(1)} km`; }
 function renderZones(km, next) {
-  const t = T[lang];
-  $("zones").innerHTML = "";
+  const t = T[lang]; $("zones").innerHTML = "";
   zones.forEach(z => {
-    const li = document.createElement("li");
-    if (z === next) li.className = "next";
-    const d = km == null ? "" : (km >= z.km_inicio && km <= z.km_fim ? "◉" : `${Math.abs((km < z.km_inicio ? z.km_inicio : z.km_fim) - km).toFixed(0)} km`);
+    const li = document.createElement("li"); if (z === next) li.className = "next";
+    const d = distTxt(km, z.km_inicio, z.km_fim);
     li.innerHTML = `<span class="rk">#${z.ranking}</span><span><span class="km">${z.troco}</span><br><span class="dist">${z.distritos}${d ? " · " + d : ""}</span></span><span class="num">${z.acidentes} ${t.acc}<br>${z.obitos} ${t.dead}</span>`;
     $("zones").appendChild(li);
   });
+}
+function renderHazards(km) {
+  const t = T[lang]; $("hazards").innerHTML = "";
+  const list = hazards.slice().sort((a, b) => a.km - b.km);
+  if (!list.length) { $("hazards").innerHTML = `<li class="empty" style="display:block">${t.noHaz}</li>`; return; }
+  list.forEach(h => {
+    const li = document.createElement("li"), tp = TIPOS[h.tipo];
+    const d = distTxt(km, h.km, h.km);
+    const tag = isActive(h) ? (h.fonte === "sensor" || h.conf >= 2 ? `<span class="tag ok">${t.confirmedTag}</span>` : "") : `<span class="tag pend">${t.unconfirmedTag}</span>`;
+    li.innerHTML = `<span class="rk">${tp.ic}</span><span><span class="km">${tp[lang]} · km ${h.km.toFixed(1)}</span>${tag}<br><span class="dist">${srcTxt(h)} · ${ageTxt(h)}${d ? " · " + d : ""}</span></span><span class="num">${h.conf}×</span>`;
+    $("hazards").appendChild(li);
+  });
+}
+function net() {
+  const on = navigator.onLine, pend = hazards.filter(h => h.pendente).length;
+  $("net").textContent = (on ? T[lang].online : T[lang].offline) + (pend ? " · " + T[lang].pending(pend) : "");
+  $("net").className = on ? "" : "off";
 }
 function applyLang() {
   const t = T[lang];
   document.documentElement.lang = lang;
   $("lpt").classList.toggle("on", lang === "pt"); $("len").classList.toggle("on", lang === "en");
-  $("sub").textContent = t.sub; $("btnGps").textContent = t.gps; $("btnSim").textContent = t.sim; $("btnStop").textContent = t.stop;
-  $("lKm").textContent = t.lKm; $("lNext").textContent = t.lNext; $("hZones").textContent = t.hZones; $("noteTxt").textContent = t.note;
+  ["sub", "lKm", "lNext", "hReport", "hHaz", "hZones", "lSensor", "lSensorHelp"].forEach(k => $(k).textContent = t[k]);
+  $("btnGps").textContent = t.gps; $("btnSim").textContent = t.sim; $("btnStop").textContent = t.stop; $("noteTxt").textContent = t.note;
+  $("report").innerHTML = Object.entries(TIPOS).map(([k, v]) => `<button data-tipo="${k}"><span class="ic">${v.ic}</span>${v[lang]}</button>`).join("");
+  $("report").querySelectorAll("button").forEach(b => b.onclick = () => report(b.dataset.tipo));
   const sel = $("simTrip").value || "0";
   $("simTrip").innerHTML = t.trips.map((tr, i) => `<option value="${i}">${tr[0]}</option>`).join(""); $("simTrip").value = sel;
   const sp = $("simSpeed").value || "20";
   $("simSpeed").innerHTML = [1, 5, 10, 20, 40].map(s => `<option value="${s}">${t.speed(s)}</option>`).join(""); $("simSpeed").value = sp;
-  net(); if (!watchId && !simTimer) idle(); else renderZones(lastKm, null);
+  if (!watchId && !simTimer) idle(); else renderAll(lastKm);
 }
-function net() { const on = navigator.onLine; $("net").textContent = on ? T[lang].online : T[lang].offline; $("net").className = on ? "" : "off"; }
 
 $("lpt").onclick = () => { lang = "pt"; applyLang(); };
 $("len").onclick = () => { lang = "en"; applyLang(); };
 $("btnGps").onclick = startGps; $("btnSim").onclick = startSim; $("btnStop").onclick = stopAll;
+$("chkSensor").onchange = e => toggleSensor(e.target.checked);
 addEventListener("online", net); addEventListener("offline", net);
 
+loadHazards();
 fetch("dados/en1_alertas.json").then(r => r.json()).then(d => {
-  DATA = d; route = d.tracado_lat_lon_km; zones = d.zonas.slice().sort((a, b) => a.km_inicio - b.km_inicio);
+  route = d.tracado_lat_lon_km; zones = d.zonas.slice().sort((a, b) => a.km_inicio - b.km_inicio);
   applyLang();
 }).catch(() => setStatus("warn", "Erro / Error", "dados/en1_alertas.json", ""));
 

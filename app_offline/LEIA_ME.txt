@@ -10,6 +10,19 @@ O QUE FAZ
 - Modo "Simular viagem" para testar e para gravar o video, sem sair de casa.
 - Portugues / English.
 
+PERIGOS EM TEMPO REAL (camada dinamica, para alem dos pontos negros historicos)
+- Botoes de 1 toque para o motorista reportar: buraco, veiculo avariado, animal na via, estrada alagada, acidente.
+- Deteccao automatica de buracos pelo acelerometro (solavanco vertical forte acima de 15 km/h).
+  Um buraco detectado pelo sensor so gera alerta depois de 2 veiculos o detectarem (evita falsos alarmes, ex.: lombas).
+- Relatos do mesmo tipo a menos de 300 m contam como o mesmo perigo (mais uma confirmacao).
+  O mesmo telemovel nao confirma o proprio relato.
+- Alerta de voz 3 km antes de cada perigo activo ("Atencao. Veiculo avariado na via reportado a 3 quilometros.").
+- Validade: buraco 30 dias, estrada alagada 48 h, veiculo avariado 6 h, acidente 3 h, animal 1 h.
+- Os relatos ficam guardados no telemovel ("por enviar") ate haver rede.
+- PROTOTIPO: a partilha entre telemoveis e SIMULADA (os perigos marcados "Rede (simulada)" aparecem
+  durante a simulacao de viagem). Na implementacao real, um servidor simples recebe e distribui os relatos.
+  So o km e o tipo de perigo sao partilhados, nunca a localizacao continua do utilizador.
+
 FICHEIROS
   index.html             a app (tudo num ficheiro, sem bibliotecas externas)
   sw.js                  guarda a app no telemovel para funcionar offline

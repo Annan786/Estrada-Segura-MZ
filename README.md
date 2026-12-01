@@ -25,6 +25,11 @@ We rebuilt the missing evidence from public sources: **40 documented crashes on 
 | Processed data | [`processado/`](processado) | Geo-referenced crashes, 10 km segment ranking, EN1 alignment (GeoJSON) |
 | Dashboard for authorities | [`app/`](app) | Streamlit web app: risk map, segment ranking, time patterns, adjustable index weights, SMS and community-radio alert texts (PT/EN) |
 | Offline alert app for travellers | [`app_offline/`](app_offline) | Progressive web app: GPS-based voice and vibration alerts 5 km before and inside each hotspot. Works with no network; location never leaves the phone |
+| Live road hazards (same app) | [`app_offline/`](app_offline) | One-tap driver reports (pothole, broken-down vehicle, animal, flooding, crash) and automatic pothole detection from the phone's accelerometer. Alerts 3 km ahead; sensor detections need 2 vehicles to confirm; reports expire (1 h to 30 days by type). Sharing between phones is simulated in this prototype |
+
+### Why not real-time satellite imagery?
+
+We considered AI on satellite images to spot potholes and obstacles. Free imagery (Sentinel-2) revisits every 5 days at 10 m per pixel, while a pothole is under 1 m and a broken-down truck stays only hours; clouds block optical images in the rainy season. Vehicles already on the road are faster and more precise sensors. Satellite radar (Sentinel-1, sees through clouds) is planned as a later layer for **flooded or cut road sections**, updated every few days rather than in real time.
 
 ## Key findings
 
