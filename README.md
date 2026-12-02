@@ -23,7 +23,7 @@ We rebuilt the missing evidence from public sources: **40 documented crashes on 
 | Crash database | [`dados/`](dados) | Catalogue of EN1 crashes and national road-safety statistics, each value with its source |
 | Geo-referencing pipeline | [`codigo/`](codigo) | Downloads the EN1 alignment from OpenStreetMap, places each crash on it (km and coordinates) and computes a risk index for every 10 km segment |
 | Processed data | [`processado/`](processado) | Geo-referenced crashes, 10 km segment ranking, EN1 alignment (GeoJSON) |
-| Dashboard for authorities | [`app/`](app) | Streamlit web app: risk map, segment ranking, time patterns, adjustable index weights, SMS and community-radio alert texts (PT/EN) |
+| Dashboard for authorities | [`app/`](app) | Streamlit web app: risk map, segment ranking, time patterns, adjustable index weights, SMS and community-radio alert texts (PT/EN), and a live-hazards view of driver reports with priority, recommended action and responsible institution (simulated reports in this prototype) |
 | Offline alert app for travellers | [`app_offline/`](app_offline) | Progressive web app: GPS-based voice and vibration alerts 5 km before and inside each hotspot. Works with no network; location never leaves the phone |
 | Live road hazards (same app) | [`app_offline/`](app_offline) | One-tap driver reports (pothole, broken-down vehicle, animal, flooding, crash) and automatic pothole detection from the phone's accelerometer. Alerts 3 km ahead; sensor detections need 2 vehicles to confirm; reports expire (1 h to 30 days by type). Sharing between phones is simulated in this prototype |
 

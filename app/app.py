@@ -70,6 +70,23 @@ T = {
         "none": "Sem acidentes para os filtros escolhidos.",
         "popup": "{id} | {date} | {dist} | {o} óbitos | km {km} | precisão: {p}",
         "seg_tip": "#{r} {t}: {e} acidentes, {o} óbitos (índice {i})",
+        "haz": "Perigos reportados pelos motoristas (tempo real)",
+        "haz_sim": "Dados SIMULADOS: no protótipo ainda não há servidor. No piloto, estes relatos chegam da app dos motoristas "
+                   "(botões de alerta e deteção de buracos pelo acelerómetro). Situação a {ref}.",
+        "haz_period": "Período dos relatos",
+        "periods": ["Últimas 24 horas", "Últimos 7 dias", "Últimos 30 dias"],
+        "haz_expired": "Mostrar perigos expirados",
+        "k_active": "Perigos ativos", "k_conf": "Confirmados (2+ relatos)", "k_reports": "Relatos recebidos", "k_high": "Prioridade alta",
+        "haz_map_help": "Laranja: confirmado · amarelo: 1 relato de motorista · cinzento: por confirmar ou expirado. Faixas vermelhas: os 10 pontos negros históricos.",
+        "haz_cols": {"prio": "Prioridade", "perigo": "Perigo", "km": "km", "estado": "Estado", "n": "Relatos",
+                     "ultimo": "Último relato", "hot": "Dentro de ponto negro", "acao": "Ação recomendada", "resp": "Responsável"},
+        "estado": {"confirmado": "Confirmado", "1_relato": "1 relato", "por_confirmar": "Por confirmar (sensor)", "expirado": "Expirado"},
+        "prio": {"alta": "Alta", "media": "Média", "baixa": "Baixa", "nenhuma": "—"},
+        "ago": lambda m: f"há {m} min" if m < 60 else (f"há {round(m / 60)} h" if m < 1440 else f"há {round(m / 1440)} dias"),
+        "haz_none": "Sem relatos neste período.",
+        "haz_how": "Como ler: os relatos do mesmo tipo a menos de 300 m contam como o mesmo perigo; um buraco detetado só pelo sensor "
+                   "precisa de 2 veículos para ser confirmado; cada tipo expira após um tempo (animal 1 h, acidente 3 h, veículo avariado 6 h, "
+                   "estrada alagada 48 h, buraco 30 dias). Prioridade alta = confirmado dentro de um ponto negro, ou acidente/estrada alagada ativos.",
     },
     "en": {
         "title": "Estrada Segura MZ (Safe Road MZ)",
@@ -123,7 +140,38 @@ T = {
         "none": "No crashes for the selected filters.",
         "popup": "{id} | {date} | {dist} | {o} deaths | km {km} | precision: {p}",
         "seg_tip": "#{r} {t}: {e} crashes, {o} deaths (index {i})",
+        "haz": "Hazards reported by drivers (live)",
+        "haz_sim": "SIMULATED data: the prototype has no server yet. In the pilot, these reports come from the drivers' app "
+                   "(alert buttons and accelerometer pothole detection). Situation at {ref}.",
+        "haz_period": "Report period",
+        "periods": ["Last 24 hours", "Last 7 days", "Last 30 days"],
+        "haz_expired": "Show expired hazards",
+        "k_active": "Active hazards", "k_conf": "Confirmed (2+ reports)", "k_reports": "Reports received", "k_high": "High priority",
+        "haz_map_help": "Orange: confirmed · yellow: 1 driver report · grey: unconfirmed or expired. Red bands: the 10 historical hotspots.",
+        "haz_cols": {"prio": "Priority", "perigo": "Hazard", "km": "km", "estado": "Status", "n": "Reports",
+                     "ultimo": "Last report", "hot": "Inside hotspot", "acao": "Recommended action", "resp": "Responsible"},
+        "estado": {"confirmado": "Confirmed", "1_relato": "1 report", "por_confirmar": "Unconfirmed (sensor)", "expirado": "Expired"},
+        "prio": {"alta": "High", "media": "Medium", "baixa": "Low", "nenhuma": "—"},
+        "ago": lambda m: f"{m} min ago" if m < 60 else (f"{round(m / 60)} h ago" if m < 1440 else f"{round(m / 1440)} days ago"),
+        "haz_none": "No reports in this period.",
+        "haz_how": "How to read: reports of the same type within 300 m count as one hazard; a pothole detected only by the sensor "
+                   "needs 2 vehicles to be confirmed; each type expires after a set time (animal 1 h, crash 3 h, broken-down vehicle 6 h, "
+                   "flooding 48 h, pothole 30 days). High priority = confirmed inside a hotspot, or an active crash or flooding.",
     },
+}
+
+# tipos de perigo: validade (horas), nome, acção recomendada e instituição responsável
+TIPOS_H = {
+    "buraco":   {"horas": 720, "ic": "🕳️", "pt": "Buraco", "en": "Pothole", "resp": "ANE",
+                 "acao_pt": "Enviar equipa de manutenção para reparar", "acao_en": "Send a maintenance crew to repair"},
+    "veiculo":  {"horas": 6, "ic": "🚛", "pt": "Veículo avariado", "en": "Broken-down vehicle", "resp": "PRM",
+                 "acao_pt": "Sinalizar e remover o veículo da via", "acao_en": "Signal and remove the vehicle"},
+    "animal":   {"horas": 1, "ic": "🐄", "pt": "Animal na via", "en": "Animal on road", "resp": "PRM / município",
+                 "acao_pt": "Avisar a comunidade e o dono do gado", "acao_en": "Alert the community and livestock owner"},
+    "cheia":    {"horas": 48, "ic": "🌊", "pt": "Estrada alagada", "en": "Flooded road", "resp": "ANE + PRM",
+                 "acao_pt": "Verificar transitabilidade e sinalizar desvio", "acao_en": "Check passability and signal a detour"},
+    "acidente": {"horas": 3, "ic": "💥", "pt": "Acidente", "en": "Crash", "resp": "PRM + SEMMO",
+                 "acao_pt": "Enviar socorro e sinalizar o local", "acao_en": "Send emergency services and secure the site"},
 }
 
 
@@ -154,6 +202,61 @@ def km_along(coords):
         acc += 2 * 6371 * math.asin(math.sqrt(h))
         out.append(acc)
     return out
+
+
+@st.cache_data
+def load_reports():
+    """Relatos de perigo (no prototipo: simulados; no piloto: vindos do servidor da app)."""
+    rep = pd.read_csv(DATA / "perigos_reportados_simulados.csv", encoding="utf-8-sig")
+    rep["data_hora"] = pd.to_datetime(rep["data_hora"])
+    return rep
+
+
+def group_hazards(rep, ref, hot):
+    """Mesmas regras da app: mesmo tipo a menos de 300 m = um perigo; sensor sozinho precisa de 2 relatos; cada tipo expira."""
+    groups = []
+    for r in rep.sort_values(["tipo", "km_EN1"]).itertuples():
+        g = next((g for g in groups if g["tipo"] == r.tipo and abs(g["km"] - r.km_EN1) <= 0.3), None)
+        if g:
+            g["rel"].append(r)
+            g["km"] = sum(x.km_EN1 for x in g["rel"]) / len(g["rel"])
+        else:
+            groups.append({"tipo": r.tipo, "km": r.km_EN1, "rel": [r]})
+    rows = []
+    for g in groups:
+        tp = TIPOS_H[g["tipo"]]
+        n = len(g["rel"])
+        last = max(x.data_hora for x in g["rel"])
+        fontes = {x.fonte for x in g["rel"]}
+        if last + pd.Timedelta(hours=tp["horas"]) < ref:
+            estado = "expirado"
+        elif fontes == {"sensor"} and n < 2:
+            estado = "por_confirmar"
+        elif n >= 2:
+            estado = "confirmado"
+        else:
+            estado = "1_relato"
+        inside = next((h["troco"] for _, h in hot.iterrows() if h["k0"] <= g["km"] <= h["km_fim"]), "")
+        if estado == "expirado":
+            prio = "nenhuma"
+        elif estado == "por_confirmar":
+            prio = "baixa"
+        elif g["tipo"] in ("acidente", "cheia") or (estado == "confirmado" and inside):
+            prio = "alta"
+        else:
+            prio = "media"
+        rows.append({"tipo": g["tipo"], "km": round(g["km"], 1), "n": n, "ultimo": last, "estado": estado,
+                     "hot": inside, "prio": prio, "fontes": ", ".join(sorted(fontes))})
+    order = {"alta": 0, "media": 1, "baixa": 2, "nenhuma": 3}
+    return pd.DataFrame(rows).assign(o=lambda d: d["prio"].map(order)).sort_values(["o", "km"]).drop(columns="o") if rows else pd.DataFrame()
+
+
+def point_at_km(km, coords, cum):
+    for (x1, y1), (x2, y2), k1, k2 in zip(coords, coords[1:], cum, cum[1:]):
+        if k1 <= km <= k2:
+            f = (km - k1) / ((k2 - k1) or 1)
+            return y1 + f * (y2 - y1), x1 + f * (x2 - x1)
+    return coords[-1][1], coords[-1][0]
 
 
 def segments(ev, length, wd, wi, we):
@@ -281,6 +384,55 @@ for _, z in seg.head(10).iterrows():
                   "obitos": int(z["obitos"]), "indice": float(z["indice"]), "raio_alerta_m": 1500, "pontos_lat_lon": pts})
 st.download_button(t["download"], json.dumps({"versao": 1, "estrada": "EN1", "zonas": zones}, ensure_ascii=False, indent=1),
                    file_name="zonas_alerta_en1.json", mime="application/json")
+
+# ---- perigos reportados pelos motoristas (camada dinâmica)
+st.subheader(t["haz"])
+rep_all = load_reports()
+REF = rep_all["data_hora"].max().ceil("h")
+st.warning(t["haz_sim"].format(ref=REF.strftime("%d/%m/%Y %H:%M")))
+h1, h2 = st.columns([2, 1])
+per = h1.radio(t["haz_period"], [0, 1, 2], index=2, format_func=lambda i: t["periods"][i], horizontal=True)
+show_exp = h2.checkbox(t["haz_expired"], value=False)
+rep = rep_all[rep_all["data_hora"] >= REF - pd.Timedelta(days=[1, 7, 30][per])]
+hz = group_hazards(rep, REF, seg.head(10))
+if hz.empty:
+    st.info(t["haz_none"])
+else:
+    active = hz[hz["estado"] != "expirado"]
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric(t["k_active"], len(active))
+    m2.metric(t["k_conf"], int((active["estado"] == "confirmado").sum()))
+    m3.metric(t["k_reports"], len(rep))
+    m4.metric(t["k_high"], int((active["prio"] == "alta").sum()))
+
+    hm = folium.Map(location=[-24.6, 33.6], zoom_start=7, tiles="OpenStreetMap")
+    folium.PolyLine([(y, x) for x, y in coords], color="#555", weight=3, tooltip="EN1").add_to(hm)
+    for _, s in seg.head(10).iterrows():
+        pts = [(y, x) for (x, y), k in zip(coords, cum) if s["k0"] <= k <= s["km_fim"]]
+        if len(pts) >= 2:
+            folium.PolyLine(pts, color="#d62728", weight=8, opacity=0.35, tooltip=s["troco"]).add_to(hm)
+    cor = {"confirmado": "#ea580c", "1_relato": "#eab308", "por_confirmar": "#9ca3af", "expirado": "#9ca3af"}
+    shown = hz if show_exp else active
+    for _, h in shown.iterrows():
+        lat, lon = point_at_km(h["km"], coords, cum)
+        tp = TIPOS_H[h["tipo"]]
+        folium.CircleMarker([lat, lon], radius=7 + 2 * min(h["n"], 4), color=cor[h["estado"]], fill=True, fill_opacity=0.85,
+                            tooltip=f'{tp["ic"]} {tp[lang]} · km {h["km"]} · {t["estado"][h["estado"]]} · {h["n"]}× · '
+                                    f'{t["prio"][h["prio"]]}').add_to(hm)
+    st.caption(t["haz_map_help"])
+    st_folium(hm, height=420, use_container_width=True, returned_objects=[], key="mapa_perigos")
+
+    tab = shown.assign(
+        prio=lambda d: d["prio"].map(t["prio"]),
+        perigo=lambda d: d["tipo"].map(lambda k: f'{TIPOS_H[k]["ic"]} {TIPOS_H[k][lang]}'),
+        estado=lambda d: d["estado"].map(t["estado"]),
+        ultimo=lambda d: d["ultimo"].map(lambda x: t["ago"](int((REF - x).total_seconds() // 60))),
+        acao=lambda d: d["tipo"].map(lambda k: TIPOS_H[k]["acao_" + lang]),
+        resp=lambda d: d["tipo"].map(lambda k: TIPOS_H[k]["resp"]),
+    )
+    cols_h = list(t["haz_cols"].keys())
+    st.dataframe(tab[cols_h].rename(columns=t["haz_cols"]), hide_index=True, use_container_width=True)
+    st.caption(t["haz_how"])
 
 # ---- dados
 with st.expander(t["data"]):
